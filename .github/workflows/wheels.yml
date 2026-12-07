@@ -40,7 +40,7 @@ permissions: {}
 
 jobs:
   sdist:
-    runs-on: blacksmith-4vcpu-ubuntu-2604
+    runs-on: blacksmith-4vcpu-ubuntu-2404
 
     steps:
     - name: Check out project
@@ -71,7 +71,7 @@ jobs:
     # This enables the next step to run cibuildwheel in parallel.
     # From https://iscinumpy.dev/post/cibuildwheel-2-10-0/#only-210
     name: Generate wheels matrix
-    runs-on: blacksmith-4vcpu-ubuntu-2604
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     outputs:
       include: ${{ steps.set-matrix.outputs.include }}
     steps:
@@ -88,8 +88,8 @@ jobs:
             {
               cibuildwheel --print-build-identifiers --platform linux --archs "x86_64,aarch64" \
               | grep -v musllinux \
-              | jq -nRc '{"only": inputs, "os": "blacksmith-4vcpu-ubuntu-2604"}' \
-              | sed -e '/aarch64/s|blacksmith-4vcpu-ubuntu-2604|blacksmith-4vcpu-ubuntu-2604-arm|' \
+              | jq -nRc '{"only": inputs, "os": "blacksmith-4vcpu-ubuntu-2404"}' \
+              | sed -e '/aarch64/s|blacksmith-4vcpu-ubuntu-2404|blacksmith-4vcpu-ubuntu-2404-arm|' \
               && cibuildwheel --print-build-identifiers --platform macos --archs arm64 \
               | jq -nRc '{"only": inputs, "os": "blacksmith-6vcpu-macos-latest"}'
             } | jq -sc
@@ -182,10 +182,10 @@ jobs:
 
 
     runs-on: ${{
-      contains(matrix.target, 'aarch64') && 'blacksmith-4vcpu-ubuntu-2604-arm' ||
-      contains(matrix.target, 'armv7l') && 'blacksmith-4vcpu-ubuntu-2604-arm' ||
+      contains(matrix.target, 'aarch64') && 'blacksmith-4vcpu-ubuntu-2404-arm' ||
+      contains(matrix.target, 'armv7l') && 'blacksmith-4vcpu-ubuntu-2404-arm' ||
       contains(matrix.target, 'macosx') && 'blacksmith-6vcpu-macos-latest' ||
-      'blacksmith-4vcpu-ubuntu-2604'
+      'blacksmith-4vcpu-ubuntu-2404'
       }}
 
     steps:
@@ -249,7 +249,7 @@ jobs:
           - manylinux2014_i686
         pyversion: ["*"]
 
-    runs-on: blacksmith-4vcpu-ubuntu-2604
+    runs-on: blacksmith-4vcpu-ubuntu-2404
 
     steps:
     - name: Check out project
@@ -280,7 +280,7 @@ jobs:
   validate_wheels:
     name: Validate Wheels
     needs: [ build_wheels, build_limited_api_wheels, manylinux2014 ]
-    runs-on: blacksmith-4vcpu-ubuntu-2604
+    runs-on: blacksmith-4vcpu-ubuntu-2404
 
     steps:
       - name: Download bdist files
@@ -310,7 +310,7 @@ jobs:
   upload_release_assets:
     name: Upload Release Wheels
     needs: [ sdist, validate_wheels ]
-    runs-on: blacksmith-4vcpu-ubuntu-2604
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     if: startsWith(github.ref, 'refs/tags')
 
     permissions:

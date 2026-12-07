@@ -23,7 +23,7 @@ jobs:
 
       matrix:
         os:
-          - blacksmith-4vcpu-ubuntu-2604
+          - blacksmith-4vcpu-ubuntu-2404
           - blacksmith-6vcpu-macos-latest
         python-version:
           - "3.15-dev"
