@@ -25,29 +25,16 @@ jobs:
         os:
           - blacksmith-4vcpu-ubuntu-2404
           - blacksmith-6vcpu-macos-latest
+        # Only what Verkosto uses: Python 3.14 and free-threaded 3.14t with the bundled Lua.
         python-version:
           - "3.14"
-          - "3.12"
-          - "3.10"
+          - "3.14t"
         lua-version:
           - "bundle"
-          - "lua5.4"
-          - "lua5.3"
-          - "luajit-5.1"
 
         exclude:
           - os: blacksmith-6vcpu-macos-latest
-            lua-version: lua5.2
-          - os: blacksmith-6vcpu-macos-latest
-            lua-version: lua5.3
-          - os: blacksmith-6vcpu-macos-latest
-            lua-version: lua5.4
-          - os: blacksmith-6vcpu-macos-latest
-            lua-version: luajit-5.1
-          - os: blacksmith-6vcpu-macos-latest
-            python-version: "3.12"
-          - os: blacksmith-6vcpu-macos-latest
-            python-version: "3.10"
+            python-version: "3.14"
 
     runs-on: ${{ matrix.os }}
 
