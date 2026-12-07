@@ -15,6 +15,11 @@ on:
       - '!pyproject.toml'
       - .github/workflows/ci.yml
 
+# A new commit on a PR cancels its older run; master runs are left to finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   build:
 
