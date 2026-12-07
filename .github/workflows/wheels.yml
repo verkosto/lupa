@@ -40,7 +40,7 @@ permissions: {}
 
 jobs:
   sdist:
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2404
 
     steps:
     - name: Check out project
@@ -71,7 +71,7 @@ jobs:
     # This enables the next step to run cibuildwheel in parallel.
     # From https://iscinumpy.dev/post/cibuildwheel-2-10-0/#only-210
     name: Generate wheels matrix
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     outputs:
       include: ${{ steps.set-matrix.outputs.include }}
     steps:
@@ -88,12 +88,10 @@ jobs:
             {
               cibuildwheel --print-build-identifiers --platform linux --archs "x86_64,aarch64" \
               | grep -v musllinux \
-              | jq -nRc '{"only": inputs, "os": "ubuntu-latest"}' \
-              | sed -e '/aarch64/s|ubuntu-latest|ubuntu-24.04-arm|' \
+              | jq -nRc '{"only": inputs, "os": "blacksmith-4vcpu-ubuntu-2404"}' \
+              | sed -e '/aarch64/s|blacksmith-4vcpu-ubuntu-2404|blacksmith-4vcpu-ubuntu-2404-arm|' \
               && cibuildwheel --print-build-identifiers --platform macos --archs arm64 \
-              | jq -nRc '{"only": inputs, "os": "macos-latest"}' \
-              && cibuildwheel --print-build-identifiers --platform windows \
-              | jq -nRc '{"only": inputs, "os": "windows-latest"}'
+              | jq -nRc '{"only": inputs, "os": "blacksmith-6vcpu-macos-latest"}'
             } | jq -sc
           )
           echo "include=$MATRIX"
@@ -178,31 +176,16 @@ jobs:
           - 'manylinux_armv7l'
           - 'musllinux_armv7l'
           - 'macosx_x86_64'
-          - 'win32'
-          - 'win_arm64'
         lapiversion:
           - "3.9"
           - "3.12"
 
-        exclude:
-          # Py3.9-abi3 on Windows lacks "PyThread" API.
-          - target: 'win32'
-            lapiversion: '3.9'
-          - target: 'win_arm64'
-            lapiversion: '3.9'
-        include:
-          - target: 'win32'
-            lapiversion: '3.10'
-          - target: 'win_arm64'
-            lapiversion: '3.10'
 
     runs-on: ${{
-      contains(matrix.target, 'aarch64') && 'ubuntu-24.04-arm' ||
-      contains(matrix.target, 'armv7l') && 'ubuntu-24.04-arm' ||
-      contains(matrix.target, 'win_arm64') && 'windows-11-arm' ||
-      contains(matrix.target, 'win32') && 'windows-latest' ||
-      contains(matrix.target, 'macosx') && 'macos-latest' ||
-      'ubuntu-latest'
+      contains(matrix.target, 'aarch64') && 'blacksmith-4vcpu-ubuntu-2404-arm' ||
+      contains(matrix.target, 'armv7l') && 'blacksmith-4vcpu-ubuntu-2404-arm' ||
+      contains(matrix.target, 'macosx') && 'blacksmith-6vcpu-macos-latest' ||
+      'blacksmith-4vcpu-ubuntu-2404'
       }}
 
     steps:
@@ -266,7 +249,7 @@ jobs:
           - manylinux2014_i686
         pyversion: ["*"]
 
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2404
 
     steps:
     - name: Check out project
@@ -297,7 +280,7 @@ jobs:
   validate_wheels:
     name: Validate Wheels
     needs: [ build_wheels, build_limited_api_wheels, manylinux2014 ]
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2404
 
     steps:
       - name: Download bdist files
@@ -327,7 +310,7 @@ jobs:
   upload_release_assets:
     name: Upload Release Wheels
     needs: [ sdist, validate_wheels ]
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     if: startsWith(github.ref, 'refs/tags')
 
     permissions:
