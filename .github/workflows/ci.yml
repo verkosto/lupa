@@ -2,6 +2,7 @@ name: Continuous Integration
 
 on:
   push:
+    branches: [master]
     paths:
       - '**'
       - '!.github/**'
@@ -23,46 +24,18 @@ jobs:
 
       matrix:
         os:
-          - windows-latest
-          - ubuntu-latest
-          - macos-latest
+          - blacksmith-4vcpu-ubuntu-2404
+          - blacksmith-6vcpu-macos-latest
+        # Only what Verkosto uses: Python 3.14 and free-threaded 3.14t with the bundled Lua.
         python-version:
-          - "3.15-dev"
           - "3.14"
-          - "3.13"
-          - "3.12"
-          - "3.11"
-          - "3.10"
-          - "3.9"
-          - "3.8"
-          #- "pypy-3.8"
-          - "pypy-3.9"
-          - "pypy-3.10"
-          - "pypy-3.11"
+          - "3.14t"
         lua-version:
           - "bundle"
-          - "lua5.4"
-          - "lua5.3"
-          - "luajit-5.1"
 
         exclude:
-          - os: windows-latest
-            lua-version: lua5.2
-          - os: windows-latest
-            lua-version: lua5.3
-          - os: windows-latest
-            lua-version: lua5.4
-          - os: windows-latest
-            lua-version: luajit-5.1
-
-          - os: macos-latest
-            lua-version: lua5.2
-          - os: macos-latest
-            lua-version: lua5.3
-          - os: macos-latest
-            lua-version: lua5.4
-          - os: macos-latest
-            lua-version: luajit-5.1
+          - os: blacksmith-6vcpu-macos-latest
+            python-version: "3.14"
 
     runs-on: ${{ matrix.os }}
 
@@ -90,7 +63,7 @@ jobs:
 
     - name: Set up Lua ${{ matrix.lua-version }}
       if: contains(matrix.os, 'ubuntu') && matrix.lua-version != 'bundle'
-      run: sudo apt-get install lib${{ matrix.lua-version }}-dev
+      run: sudo apt-get update && sudo apt-get install -y lib${{ matrix.lua-version }}-dev
 
     - name: Setup Visual Studio
       if: contains(matrix.os, 'windows')
@@ -112,7 +85,7 @@ jobs:
       continue-on-error: ${{ contains(matrix.python-version, 'pypy') }}
 
     - name: Upload wheels
-      if: matrix.lua-version == 'bundle' && matrix.os == 'macos-latest'
+      if: matrix.lua-version == 'bundle' && runner.os == 'macOS'
       uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
       with:
         name: wheels-${{ matrix.os }}-${{ matrix.python-version }}
