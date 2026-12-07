@@ -3,33 +3,6 @@ name: Wheel build
 on:
   release:
     types: [created]
-  schedule:
-  #        ┌───────────── minute (0 - 59)
-  #        │  ┌───────────── hour (0 - 23)
-  #        │  │ ┌───────────── day of the month (1 - 31)
-  #        │  │ │ ┌───────────── month (1 - 12 or JAN-DEC)
-  #        │  │ │ │ ┌───────────── day of the week (0 - 6 or SUN-SAT)
-  #        │  │ │ │ │
-  - cron: "42 3 * * 4"
-  push:
-    paths:
-      - .github/workflows/wheels.yml
-      - requirements.txt
-      - pyproject.toml
-      - MANIFEST.in
-      - Makefile
-      - setup*
-      - build*
-  pull_request:
-    types: [opened, synchronize, reopened]
-    paths:
-      - .github/workflows/wheels.yml
-      - requirements.txt
-      - pyproject.toml
-      - MANIFEST.in
-      - Makefile
-      - setup*
-      - build*
   workflow_dispatch:
 
 concurrency:
@@ -157,86 +130,6 @@ jobs:
           path: ./wheelhouse/*.whl
           name: wheel-${{ matrix.only }}
 
-  build_limited_api_wheels:
-    name: Build ${{ matrix.target }} Stable ABI ${{ matrix.lapiversion }} wheels
-
-    strategy:
-      fail-fast: false
-      matrix:
-        target:
-          # Smaller set of platforms that we only provide Stable ABI wheels for:
-          - 'musllinux_x86_64'
-          - 'musllinux_aarch64'
-          - 'manylinux_i686'
-          - 'musllinux_i686'
-          - 'manylinux_ppc64le'
-          - 'musllinux_ppc64le'
-          - 'manylinux_riscv64'
-          - 'musllinux_riscv64'
-          - 'manylinux_armv7l'
-          - 'musllinux_armv7l'
-          - 'macosx_x86_64'
-        lapiversion:
-          - "3.9"
-          - "3.12"
-
-
-    runs-on: ${{
-      contains(matrix.target, 'aarch64') && 'blacksmith-4vcpu-ubuntu-2404-arm' ||
-      contains(matrix.target, 'macosx') && 'blacksmith-6vcpu-macos-latest' ||
-      'blacksmith-4vcpu-ubuntu-2404'
-      }}
-
-    steps:
-      - name: Check out project
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-
-      - name: Check out submodules
-        run: git submodule update --init --recursive
-
-      - name: Set up Python
-        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
-        with:
-          python-version: '3.x'
-
-      - name: Set up QEMU
-        if: runner.os == 'Linux'
-        uses: docker/setup-qemu-action@ce360397dd3f832beb865e1373c09c0e9f86d70a # v4.0.0
-        with:
-          platforms: all
-
-      - name: Install MacOS dependencies
-        if: runner.os == 'macOS'
-        run: |
-          brew install automake libtool
-          ln -s /usr/local/bin/glibtoolize /usr/local/bin/libtoolize
-
-      - name: Setup Visual Studio on Windows
-        if: startsWith(matrix.target, 'win')
-        uses: TheMrMilchmann/setup-msvc-dev@79dac248aac9d0059f86eae9d8b5bfab4e95e97c # v4.0.0
-        with:
-          arch: ${{ matrix.target == 'win32' && 'x86' || matrix.target == 'win_arm64' && 'arm64' || matrix.target == 'win_amd64' && 'amd64' || '' }}
-
-      - name: Fix link in Windows
-        if: startsWith(matrix.target, 'win')
-        # Prevent 'link' from being found before 'link.exe'
-        shell: bash
-        run: rm -f /usr/bin/link
-
-      - name: Build wheels
-        uses: pypa/cibuildwheel@8d2b08b68458a16aeb24b64e68a09ab1c8e82084 # v3.4.1
-        env:
-          CIBW_BUILD: "*${{ matrix.target }}"
-          CIBW_SKIP: "cp31*t-*  pp3*"
-          CIBW_PROJECT_REQUIRES_PYTHON: ">=${{ matrix.lapiversion }}"
-          LUPA_LIMITED_API: "${{ matrix.lapiversion }}"
-
-      - name: Upload wheels
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
-        with:
-          name: wheels-Stable-ABI-${{ matrix.target }}-${{ matrix.lapiversion }}
-          path: ./wheelhouse/*.whl
-
   manylinux2014:
     strategy:
       # Allows for matrix sub-jobs to fail without canceling the rest
@@ -245,7 +138,6 @@ jobs:
       matrix:
         image:
           - manylinux2014_x86_64
-          - manylinux2014_i686
         pyversion: ["*"]
 
     runs-on: blacksmith-4vcpu-ubuntu-2404
@@ -278,7 +170,7 @@ jobs:
 
   validate_wheels:
     name: Validate Wheels
-    needs: [ build_wheels, build_limited_api_wheels, manylinux2014 ]
+    needs: [ build_wheels, manylinux2014 ]
     runs-on: blacksmith-4vcpu-ubuntu-2404
 
     steps:
