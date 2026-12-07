@@ -80,7 +80,7 @@ jobs:
 
     - name: Set up Lua ${{ matrix.lua-version }}
       if: contains(matrix.os, 'ubuntu') && matrix.lua-version != 'bundle'
-      run: sudo apt-get install lib${{ matrix.lua-version }}-dev
+      run: sudo apt-get update && sudo apt-get install -y lib${{ matrix.lua-version }}-dev
 
     - name: Setup Visual Studio
       if: contains(matrix.os, 'windows')
