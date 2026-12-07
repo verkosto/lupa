@@ -4,8 +4,8 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      # Check for updates to GitHub Actions every week
-      interval: "weekly"
+      # Monthly: each update PR runs CI on paid runners, and this fork rarely changes.
+      interval: "monthly"
     groups:
       github-actions:
         patterns:
